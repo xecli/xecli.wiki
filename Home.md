@@ -25,7 +25,6 @@ The current features worth surfacing first are:
 
 - [Releases](Releases) for the full patch-notes archive across all public versions.
 - [Latest Features](Latest-Features) for the current workflow highlights and release timeline.
-- [v1.0.7 Release Notes](Release-Notes-v1.0.7) for the installer, localization, and documentation release.
 - [XeCLI-XellFetch](XeCLI-XellFetch) for the payload model, guided XeLL launch, keyvault export, and verified NAND backup.
 - [FTP and File Transfer](FTP-and-File-Transfer) for saved FTP targets and the full `rgh ftp ...` workflow.
 - [Avatar Item Collection](Avatar-Item-Collection) for local or hosted avatar downloads, browsing, and install planning.
