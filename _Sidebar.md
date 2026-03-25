@@ -1,4 +1,5 @@
-[![Support The Team](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/saveeditors)
+###  Support the team
+[![Support XeCLI on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/saveeditors)
 
 ## XeCLI Wiki
 
