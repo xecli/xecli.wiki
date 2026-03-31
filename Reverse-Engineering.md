@@ -47,7 +47,6 @@ XeCLI does not bundle Ghidra, IDA Pro, Java, or XEX loader plugins. Reverse-engi
 
 - Supported IDA build: `IDA Pro 9.1.250226`
 - Supported XEX loader build: `idaxex 0.42b`
-- Do not claim support for `idaxex 0.43` or `IDA 9.2` until that exact combination is validated in XeCLI.
 
 ### Current command surface
 
@@ -82,7 +81,7 @@ XeCLI does not bundle Ghidra, IDA Pro, Java, or XEX loader plugins. Reverse-engi
 
 ## Validation Notes
 
-These workflows were validated against a live console on **March 22, 2026**:
+These workflows were validated against a live console:
 
 - `rgh ida check`
 - `rgh ida install-loader`
