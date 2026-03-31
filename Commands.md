@@ -623,18 +623,20 @@ Detected Consoles
 ## Screenshot Commands
 ### `rgh screenshot`
 ```powershell
-rgh screenshot --out .\screen.bmp
-rgh screenshot --out .\screen.bmp --force
+rgh screenshot --out .\screen.png
+rgh screenshot --out .\screen.png --force
 ```
 
-The command emits decoded frame-buffer metadata after a successful capture.
+The command emits decoded frame-buffer metadata after a successful capture. `.png`, `.bmp`, and `.raw` outputs are supported.
 
 Example output:
 
 ```text
-SUCCESS Screenshot captured
-1024x576  pitch=4096  format=0x00000012
-.\screen.bmp
+Screenshot saved: .\screen.png
+Width  1024
+Height 576
+Pitch  4096
+Format 0x00000012
 ```
 
 ## XBDM Root Commands
@@ -669,14 +671,13 @@ name="Aurora.xex" base=0x90F00000 size=0x00480000
 
 ### `rgh xbdm screenshot`
 ```powershell
-rgh xbdm screenshot --out .\screen.bmp
+rgh xbdm screenshot --out .\screen.png
 ```
 
 Example output:
 
 ```text
-SUCCESS Screenshot captured
-.\screen.bmp
+Screenshot saved: .\screen.png
 ```
 
 ## Module Commands
@@ -798,6 +799,8 @@ SUCCESS Memory dump complete
 0x82000000 length=0x00020000 -> .\mem.bin
 ```
 
+`rgh mem dump`, `rgh mem hexdump`, and `rgh mem peek` now share the same reliable small-read path. On a healthy target, the same region should agree across all three commands.
+
 ### `rgh mem hexdump`
 ```powershell
 rgh mem hexdump --addr 0x30000000 --size 0x40
@@ -836,6 +839,8 @@ Example output:
 0x82000000 = 0x12345678 (u32)
 ```
 
+For small reads, `peek` prefers the reliable XBDM read path before falling back to `getmemex`, matching `hexdump` and small `dump` behavior on live titles.
+
 ### `rgh mem poke`
 ```powershell
 rgh mem poke --addr 0x82000000 --type u32 --value 0x12345678
@@ -854,9 +859,10 @@ Type aliases include:
 Example output:
 
 ```text
-SUCCESS Memory write complete
-0x82000000 <= 0x12345678 (u32)
+Wrote and verified 0x82000000 (4 byte(s))
 ```
+
+`poke` now reads the target bytes back and fails if XBDM rejects the write or the readback does not match.
 
 ### `rgh mem watch`
 ```powershell
@@ -908,6 +914,8 @@ Hits
 0x820004A8
 0x820019F0
 ```
+
+Freeze writes use the same verified-write path as `rgh mem poke`, so rejected writes and mismatched readback now fail instead of silently continuing.
 
 ## XEX Commands
 ### `rgh xex dump`
@@ -1034,6 +1042,8 @@ execution stopped
 execution started
 ```
 
+`debug stop` and `debug go` now fail when XBDM rejects the command. They no longer print success on non-OK responses.
+
 ### Breakpoints
 ```powershell
 rgh debug break add --addr 0x82001000
@@ -1048,9 +1058,12 @@ SUCCESS Breakpoint added
 0x82001000
 ```
 
+Breakpoint add, remove, and clear operations now require an accepted XBDM response before XeCLI reports success.
+
 ### Data breakpoints
 ```powershell
 rgh debug databreak add --addr 0x82100000 --size 4 --type write
+rgh debug databreak add --addr 0x82100000 --size 4 --type rw
 rgh debug databreak remove --addr 0x82100000 --size 4 --type write
 ```
 
@@ -1060,6 +1073,8 @@ Example output:
 SUCCESS Data breakpoint added
 addr=0x82100000 size=4 type=write
 ```
+
+`--type rw` is accepted as the `readwrite` alias. Data breakpoint add and remove operations now fail when XBDM rejects the request.
 
 ## JRPC2 Commands
 ```powershell
@@ -1862,7 +1877,7 @@ No flagged files found.
 ```
 
 ## IDA Commands
-IDA is external and not bundled by XeCLI. The supported XeCLI baseline is pinned to `IDA Pro 9.1.250226` with `idaxex 0.42b`. Do not broaden that claim to `idaxex 0.43` or `IDA 9.2` until that exact combination is validated.
+IDA is external and not bundled by XeCLI. The supported XeCLI baseline is pinned to `IDA Pro 9.1.250226` with the maintained [SaveEditors/idaxex](https://github.com/SaveEditors/idaxex/releases/tag/0.42b-compat) `0.42b-compat` line. Do not broaden that claim to `idaxex 0.43` or `IDA 9.2` until that exact combination is validated.
 
 ### `rgh ida config`
 ```powershell
@@ -1889,7 +1904,7 @@ Example output:
 Install              C:\Program Files\IDA Professional 9.1
 Batch EXE            C:\Program Files\IDA Professional 9.1\idat.exe
 IDA build            9.1.25.0226 (supported)
-idaxex               0.42b (supported)
+idaxex               0.42b-compat / ida91 (supported)
 TIL files            present
 idalib import        ok
 ```
@@ -1897,14 +1912,14 @@ idalib import        ok
 ### `rgh ida install-loader`
 ```powershell
 rgh ida install-loader
-rgh ida install-loader --archive .\idaxex-0.42b.zip
+rgh ida install-loader --archive .\idaxex-0.42b-compat.zip
 ```
 
 Example output:
 
 ```text
 SUCCESS IDA loader installed
-idaxex 0.42b -> C:\Program Files\IDA Professional 9.1\loaders\idaxex.dll
+SaveEditors idaxex 0.42b-compat -> C:\Program Files\IDA Professional 9.1\loaders\idaxex.dll
 ```
 
 ### `rgh ida analyze`
