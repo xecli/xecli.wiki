@@ -1,7 +1,7 @@
 # XeCLI Wiki
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/SaveEditors/xecli/main/Assets/readme/header.png" alt="XeCLI logo" width="350">
+  <img src="https://raw.githubusercontent.com/SaveEditors/xecli/main/assets/readme/xecli-logo.png" alt="XeCLI logo" width="350">
 </p>
 
 XeCLI is a beta terminal-first Xbox 360 RGH/JTAG toolkit for XBDM, JRPC2, FTP, XTAF, XeLL-backed backups, XEX dumping, memory inspection, and automation. This GitHub wiki is the primary reference for the `rgh` CLI, bundled metadata, and release workflows.
