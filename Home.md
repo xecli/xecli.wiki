@@ -1,43 +1,66 @@
 # XeCLI Wiki
 
 <p align="center">
-  <img src="https://github.com/SaveEditors/xecli/blob/main/Assets/header.png" alt="XeCLI logo" width="350">
+  <img src="assets/xecli-wordmark.png" alt="XeCLI logo" width="260">
 </p>
 
-XeCLI is a beta terminal-first Xbox 360 RGH/JTAG toolkit for XBDM, JRPC2, FTP, XTAF, XeLL-backed backups, XEX dumping, memory inspection, and automation. This GitHub wiki is the primary reference for the `rgh` CLI, bundled metadata, and release workflows.
+XeCLI is a terminal-first Xbox 360 RGH/JTAG toolkit for live console work. Use `rgh.exe` in the terminal or `XeTerminal.exe` for the Windows GUI. This wiki is the primary reference for the shipped command surface, runtime metadata formats, and public release notes.
 
-These pages are maintained directly in the repository's Markdown wiki source so the public documentation stays aligned with the shipped command surface.
+These pages track the released build so the public documentation stays aligned with what users can actually run.
 
 The repository and product name are `XeCLI`. The installed terminal command is `rgh`.
 
-Portable and installed Windows builds also ship `XeTerminal.exe`, which opens the custom XeCLI interface directly when launched with no arguments.
+Both Windows packages ship `XeTerminal.exe`. The setup package adds Start menu and uninstall integration; the portable package runs directly from its extracted folder without making those changes.
 
-Both `XeCLI` and `XeTerminal` are currently shipped as beta surfaces in the `v1.1.0` release cycle.
-
-Avatar workflows in the shipped release now support both:
+XeCLI includes two avatar browsing workflows:
 
 - `rgh avatar choose` for a terminal game/item picker
 - `rgh avatar browse` for a Windows picker with search, filters, multi-select, and install
 
-`rgh avatar install` remains the direct path for explicit one-item or full-title installs. `--remote` switches the same workflow to the hosted `Avatar-Item-Collection` repository with local caching.
+`rgh avatar install` is the direct path for explicit one-item or full-title installs. `--remote` switches the same workflow to the hosted `Avatar-Item-Collection` repository with local caching.
 
-Native XeLL workflows are also built into the shipped CLI now. `rgh xell ...` and `rgh nand dump` handle guided XeLL launch, keyvault export, and verified read-only NAND backup without depending on an external flasher workflow.
+XeCLI provides native XeLL workflows through `rgh xell boot`, `rgh xell info`, `rgh xell kv export`, and `rgh xell nand dump`. `XeCLI-XellFetch` supplies the payload model and helper assets for the managed launch and backup flow.
 
-v1.1.0 promotes the XeTerminal beta into the current release: the custom interface now ships directly alongside `rgh`, Discord Rich Presence is integrated through the native desktop client path, the live shell/file/FTP surfaces are materially more usable, and the self-contained `win-x86` / `win-x64` portable packages remain paired with the universal setup installer.
+XeTerminal provides scrolling, quick actions, command history search, debugger address mapping, and session diagnostics for RGH/JTAG work.
 
-Local content workflows are built in now as well. `rgh con`, `rgh profile`, and `rgh xdbf` cover pulled CON/profile/GPD files directly, including rehash/resign, raw `Account` or GPD extraction, achievement and setting edits, and avatar color edits inside profile packages.
+Local content workflows are built in as well. `rgh con`, `rgh profile`, and `rgh xdbf` cover pulled CON/profile/GPD files directly, including rehash/resign, raw `Account` or GPD extraction, achievement and setting edits, and avatar color edits inside profile packages.
 
 ## Start Here
 
 Use these pages first:
 
+- [Beginner Guide](Beginner-Guide) for package verification, installation, portable use, and the first console connection.
 - [Releases](Releases) for the current release highlights and the full patch-notes archive across all public versions.
-- [XeCLI-XellFetch](XeCLI-XellFetch) for the payload model, guided XeLL launch, keyvault export, and verified NAND backup.
+- [XeCLI-XellFetch](XeCLI-XellFetch) for the payload model, guided XeLL launch, keyvault export, and NAND backup with integrity checks.
 - [FTP and File Transfer](FTP-and-File-Transfer) for saved FTP targets and the full `rgh ftp ...` workflow.
 - [Avatar Item Collection](Avatar-Item-Collection) for local or hosted avatar downloads, browsing, and install planning.
-- [Integrations](Integrations) for terminal-agent, script-driven, and companion-tool workflows.
+- [Integrations](Integrations) for automation tools, scripts, and companion tools.
 - [Advanced Guide](Advanced-Guide) for live debugging, memory inspection, XEX dumping, and reverse-engineering workflows.
 - [Reverse Engineering](Reverse-Engineering) for Ghidra and IDA headless support, requirements, and helper-loader install notes.
+- [Troubleshooting](Troubleshooting) for support bundles and common recovery paths.
+
+## Install or Run Portable
+
+XeCLI v2.0.0 publishes two self-contained x64 packages. Windows 11 x64 is recommended. On Windows 10, Microsoft's .NET 10 support is limited to eligible Enterprise/LTSC releases: versions 1607, 1809, and 21H2. The installer minimum remains build 14393 (Windows 10 version 1607), but that build floor alone does not expand Microsoft's supported edition list:
+
+- `XeCLI-2.0.0-win-x64-setup.exe` for a guided install, Start menu entry, optional desktop shortcut, optional PATH registration, and Windows uninstall integration
+- `XeCLI-2.0.0-win-x64.zip` for direct portable use with no setup changes by default
+
+Verify either package against the matching `.sha256` sidecar from the same GitHub release before running it:
+
+```powershell
+$packagePath = ".\XeCLI-2.0.0-win-x64-setup.exe"
+$expectedHash = ((Get-Content "${packagePath}.sha256" -Raw).Trim() -split '\s+')[0]
+$actualHash = (Get-FileHash $packagePath -Algorithm SHA256).Hash
+if ($actualHash -ne $expectedHash) { throw "SHA-256 mismatch. Do not run this package." }
+"SHA-256 match: $actualHash"
+```
+
+The v2.0.0 packages are not Authenticode-signed, so Windows may show **Unknown Publisher** or Microsoft Defender SmartScreen. Proceed only after downloading from the official release and verifying the checksum. If setup changes PATH, open a new terminal before using `rgh`.
+
+The portable package keeps state under `UserData` beside the executables while `xecli.portable` is present. `XECLI_HOME` overrides that location. Portable use does not register commands unless you explicitly run `rgh install`; that CLI workflow can copy a release package for the current user or all users and optionally configure command access, but it does not create the setup wizard's shortcuts or Windows uninstall entry. Update a portable copy by checking the new ZIP against its `.sha256` sidecar, extracting it into a new empty folder, and, after closing the old copy, copying only `UserData` when you want to retain portable state.
+
+Setup upgrades must use the existing installation directory. If setup reports another or ambiguous location, or a missing ownership manifest, uninstall the existing copy while retaining settings and then reinstall into the desired directory. See the [Beginner Guide](Beginner-Guide) for the complete workflow and [Troubleshooting](Troubleshooting) for recovery steps.
 
 ## Documentation Index
 
@@ -46,18 +69,17 @@ Use these pages first:
 | --- | --- |
 | [Releases](Releases) | Canonical patch-notes archive and current release-highlights page for all public XeCLI releases |
 | [Beginner Guide](Beginner-Guide) | Safe first-run workflow: install, discovery, connect, status, and basic operations |
-| [XeCLI-XellFetch](XeCLI-XellFetch) | Managed XeLL payload workflow, HTTP endpoint inspection, keyvault export, and verified read-only NAND backup |
-| [FTP and File Transfer](FTP-and-File-Transfer) | Saved FTP targets, browse/find/get/put workflows, and when to use FTP instead of `rgh fs` |
+| [XeCLI-XellFetch](XeCLI-XellFetch) | Shipped XeLL payload workflow, HTTP endpoint inspection, keyvault export, and NAND backup with byte-for-byte comparison |
+| [FTP and File Transfer](FTP-and-File-Transfer) | FTP requirements, saved targets, browse/find/get/put workflows, and when to use FTP instead of `rgh fs` |
 | [Commands Reference](Commands) | Full command-by-command reference with examples |
-| [CLI Help Output](CLI-Help) | Exact built-in `rgh help` output and top-level branch help screens |
-| [Hardware and System Controls](Hardware-and-System) | Sign-in state, ring-light LEDs, fan commands, and SMC version notes |
-| [Remote Spoofing](Remote-Spoofing) | In-game gamertag, XUID, and remote-slot spoofing for supported titles; BO2 local GT, local XUID, and remote spoofing are supported as in-title memory writes |
+| [CLI Help Output](CLI-Help) | Exhaustive generated help for every root command and supported shortcut tree |
+| [Troubleshooting](Troubleshooting) | Diagnostics bundles, failure cases, common console/plugin issues, and recovery paths |
+| [Hardware and System Controls](Hardware-and-System) | Sign-in state, ring-light LEDs, fan commands, and direct SMC telemetry |
 | [XNotify](XNotify) | Notification usage, icon IDs, and direct integration notes |
 | [Homebrew and USB](Homebrew-and-USB) | USB/folder staging or direct console installs for Aurora, DashLaunch, XeXMenu, Freestyle Dash, XM360, TimeFixer, Simple 360 NAND Flasher, and XellLaunch |
 | [Original Xbox Compatibility](Original-Xbox-Compatibility) | XeFu pack selection, HddX targeting, and optional HDD Compatibility Partition Fixer staging |
-| [XTAF](FATX-Manager) | FATX/XTAF image and storage recovery with `rgh xtaf`, plus `rgh fatman` / `rgh fatx` compatibility aliases |
-| [Avatar Item Collection](Avatar-Item-Collection) | Local and hosted avatar corpus naming, browser flows, layout, and install model |
-| [Troubleshooting](Troubleshooting) | Failure cases, common console/plugin issues, and recovery paths |
+| [XTAF](FATX-Manager) | FATX/XTAF image and storage recovery with canonical `rgh xtaf` plus `rgh fatman` and `rgh fatx` aliases |
+| [Avatar Item Collection](Avatar-Item-Collection) | Local and hosted avatar browsing, layout, and install model |
 
 ### Technical Reference
 | Page | Purpose |
@@ -65,14 +87,14 @@ Use these pages first:
 | [Advanced Guide](Advanced-Guide) | Reverse engineering, memory workflows, debugger control, and automation usage |
 | [Reverse Engineering](Reverse-Engineering) | Ghidra and IDA headless support, external requirements, and helper-loader install flows |
 | [Frameworks and Architecture](Frameworks) | Command architecture, transport layers, and design decisions |
-| [Documentation Standards](Standards) | Structure, conventions, and maintenance rules for this wiki |
-| [Contributing](Contributing) | Contribution expectations for code, docs, validation, and release prep |
+| [Documentation Standards](Standards) | Maintainer guidance for keeping public documentation accurate and consistent |
+| [Contributing](Contributing) | Public contribution expectations and privacy requirements |
 
 ### Data and Integrations
 | Page | Purpose |
 | --- | --- |
-| [Integrations](Integrations) | Reusing XeCLI from scripts, terminal-agent sessions, and external tools |
-| [Title ID Database](Title-ID-Database) | Bundled metadata files and how other tools can consume them |
+| [Integrations](Integrations) | Reusing XeCLI from scripts, automation tools, and external tools |
+| [Title ID Database](Title-ID-Database) | Optional user metadata, source precedence, formats, and raw-ID fallback |
 | [FAQ](FAQ) | Short answers to common setup and usage questions |
 
 ## Recommended Reading Paths
@@ -83,13 +105,12 @@ Use these pages first:
 3. [XeCLI-XellFetch](XeCLI-XellFetch)
 4. [Commands Reference](Commands)
 5. [Hardware and System Controls](Hardware-and-System)
-6. [Remote Spoofing](Remote-Spoofing)
-7. [XNotify](XNotify)
-8. [CLI Help Output](CLI-Help)
-9. [Troubleshooting](Troubleshooting)
-10. [Homebrew and USB](Homebrew-and-USB)
-11. [Original Xbox Compatibility](Original-Xbox-Compatibility)
-12. [XTAF](FATX-Manager)
+6. [XNotify](XNotify)
+7. [CLI Help Output](CLI-Help)
+8. [Troubleshooting](Troubleshooting)
+9. [Homebrew and USB](Homebrew-and-USB)
+10. [Original Xbox Compatibility](Original-Xbox-Compatibility)
+11. [XTAF](FATX-Manager)
 
 ### Reverse-engineering path
 1. [Advanced Guide](Advanced-Guide)
@@ -97,24 +118,17 @@ Use these pages first:
 3. [Commands Reference](Commands)
 4. [Title ID Database](Title-ID-Database)
 
-### Contributor path
-1. [Contributing](Contributing)
-2. [Documentation Standards](Standards)
-3. [Releases](Releases)
-4. [Frameworks and Architecture](Frameworks)
-5. [CLI Help Output](CLI-Help)
-
 ## Capability Map
 
 ### Console operations
 - Discovery, target persistence, and quick connection workflows
 - Status, title resolution, profile visibility, and pulled-profile editing
-- Sign-in state, ring-of-light LED control, manual fan commands, and SMC version probing
+- Sign-in state, ring-of-light LED control, manual fan commands, and direct SMC telemetry
 - Launch, reboot, and console notification workflows
-- Guided XeLL launch, XeLL HTTP endpoint inspection, keyvault export, and verified read-only NAND backup
-- v1.1.0 adds the XeTerminal beta, native Discord Rich Presence, improved screenshot handling, and dual-architecture portable packaging on top of the verified NAND dump flow
-- Title-aware gamertag, XUID, and remote-player spoofing for supported games, with BO2 documented as a title-local spoof flow rather than a signed-in account change
+- Guided XeLL launch, HTTP endpoint inspection, keyvault export, and NAND backup with byte-for-byte comparison
+- XeTerminal scrolling, quick actions, command history search, live module address mapping, and session diagnostics
 - Terminal and Windows avatar browsing, remote-hosted downloads, and console-side avatar item installs
+- Offline local health checks with `rgh health`
 
 ### Live inspection and debugging
 - Module list, info, dump, load, unload, and pending verification
@@ -129,18 +143,19 @@ Use these pages first:
 - XTAF device discovery, partition inspection, header scan, manual offset-open for strange images, retail-layout format, metadata backup/restore, safe repair, directory export, and raw partition dump workflows
 - Save extraction and injection
 - DashLaunch plugin slot management
-- XeLL-backed read-only NAND backup, keyvault export, CPU key capture, startup-log capture, and packaged SHA-256 manifests
+- XeLL-integrated read-only NAND backup, keyvault export, CPU key capture, startup-log capture, and packaged SHA-256 manifests
 - USB/folder staging or direct console installs with `rgh homebrew install aurora|dashlaunch|xexmenu|fsd|xm360|timefixer|simple360|xelllaunch|all`
 - Original Xbox compatibility staging or direct `HddX:\Compatibility` installs with `rgh ogxbox install hacked|hud|retail`, plus optional HDD Compatibility Partition Fixer staging
 - Avatar Item Collection cataloging, remote browsing, search, dry-run planning, progress-driven installs, and install execution
+- Offline local health checks with `rgh health`, plus redacted local diagnostics bundles with `rgh diagnostics bundle` or `rgh diag bundle`
 
 ### Analysis and packaging
 - Running XEX dump and string extraction
 - Ghidra headless analysis and decompile export
 - IDA Pro headless import, decompile, and verification workflows
 - ISO to Games on Demand conversion with watchdog mode
-- Bundled Title ID metadata for richer output and external tool reuse
-- Command-based reuse from scripts, terminal agents, and companion tools
+- Optional user Title ID metadata with raw hexadecimal fallback
+- Command-based reuse from scripts, automation tools, and companion tools
 - Avatar item catalog reuse for external launchers, installers, and companion tools
 
 ## Scope Boundaries
@@ -164,23 +179,28 @@ That means the current `xtaf` surface focuses on disk and image analysis, repair
 ## Important Paths
 
 ### Bundled assets
-- `src/Xbox360.Remote.Cli/Assets/xbox360_gamelist.csv`
-- `src/Xbox360.Remote.Cli/Assets/xbox360_titleids.txt`
-- `src/Xbox360.Remote.Cli/ghidra_scripts/DecompileAllToC.java`
-- `src/Xbox360.Remote.Cli/ida_scripts/`
+- `ghidra_scripts/DecompileAllToC.java`
+- `ghidra_scripts/ExportSymbols.java`
+- `ida_scripts/`
 
 ### Runtime state
 - `%APPDATA%\XeCLI\config.json`
 - `%LOCALAPPDATA%\XeCLI\cache`
-- `%APPDATA%\XeCLI\titleids.local.csv`
+- `%LOCALAPPDATA%\XeCLI\cache\logging\command-log.jsonl` (default installed command log)
+- the Windows Pictures folder at `XeCLI\Captures` (default installed XeTerminal captures)
+- `%APPDATA%\XeCLI\titleids.csv` (optional user file)
+- `%APPDATA%\XeCLI\titleids.discovered.csv` (generated live-name cache)
+- `UserData` beside the executables when `xecli.portable` is present
+- the directory named by `XECLI_HOME` when that override is set
 
 ## Common Starting Commands
 ```powershell
-.\XeCLI-1.1.0-setup.exe
+.\XeCLI-2.0.0-win-x64-setup.exe
 rgh --help
+rgh health
 rgh language
 rgh start
-rgh homebrew install all --usb E: --auto-confirm
+rgh homebrew install all --usb E:\XeCLI-Stage
 rgh homebrew install aurora --device Hdd1 --ini-mode merge
 rgh ogxbox list
 rgh ogxbox install hacked --include-fixer --usb E:
@@ -193,9 +213,11 @@ rgh xtaf cat --image .\hdd.img --partition Content --path /launch.ini
 rgh ping
 rgh status
 rgh title
+rgh diagnostics bundle
+rgh xell boot
 rgh xell info
 rgh xell kv export
-rgh nand dump
+rgh xell nand dump
 rgh con info .\E00012AA8D7879B4.con
 rgh profile info .\E00012AA8D7879B4.con
 rgh profile gpd list .\E00012AA8D7879B4.con
@@ -215,21 +237,26 @@ rgh screenshot --out .\screen.png
 - [Repository](https://github.com/SaveEditors/xecli)
 - [GitHub Wiki](https://github.com/SaveEditors/xecli/wiki)
 - [Latest Release](https://github.com/SaveEditors/xecli/releases/latest)
+- [Support XeCLI](https://ko-fi.com/xecli)
 
 ## Legal
 - [Terms of Service](Terms-of-Service)
 - [Privacy Policy](Privacy-Policy)
 
 ## Release Packaging
-The published Windows release includes self-contained portable packages for `win-x64` and `win-x86`, plus a universal setup installer.
+The published Windows release uses a self-contained `win-x64` installer and portable ZIP. XeCLI v2.0.0 supports 64-bit Windows; no 32-bit v2.0.0 artifact is published.
 
 That means:
 
-- `rgh.exe` runs without a separate .NET install in either portable package
+- `rgh.exe` runs without a separate .NET install in the portable package
 - runtime files ship beside the executable in each release folder
-- `ConsoleDependencies/`, `Assets/`, `ghidra_scripts/`, and `ida_scripts/` ship in the same release package
-- `xbdm.xex`, `XDRPC.xex`, and `JRPC2.xex` are also exposed at the repo root for direct download/reference
-- each portable zip ships with a matching SHA-256 file
-- the published setup executable can register `rgh`, set the initial UI language, and offer immediate console discovery after setup
+- `Assets/`, `ghidra_scripts/`, and `ida_scripts/` ship in the same release package
+- the project license, required third-party notices, matching-tag source directions, and integrity manifests ship with the package
+- complete corresponding source remains available from the exact public release tag instead of being installed with the application
+- optional console plugin files can be supplied by placing them in `ConsoleDependencies/` beside `rgh.exe`
+- the portable ZIP ships with a matching `.sha256` file
+- each portable ZIP extracts into one named XeCLI root folder instead of spilling files into the current directory
+- each setup executable ships with a matching `.sha256` file and can optionally register `rgh` on PATH and set the initial UI language
+- the setup and portable packages are unsigned, so Windows may identify the publisher as unknown until the user verifies and permits the package
 
-Only source builds require a local .NET 10 SDK/runtime.
+Only source builds require the .NET 10 SDK selected by `global.json`.

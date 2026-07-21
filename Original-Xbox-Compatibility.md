@@ -83,7 +83,7 @@ Examples:
 ```powershell
 rgh ogxbox install hacked --usb E:
 rgh ogxbox install hud --include-fixer --usb F:
-rgh ogxbox install retail --usb A:\Builds\OGXbox
+rgh ogxbox install retail --usb E:\Builds\OGXbox
 ```
 
 XeCLI stages:
@@ -112,7 +112,7 @@ rgh ogxbox install hacked --include-fixer
 
 ## Example Output
 
-### Local staging
+### Local staging example
 
 ```text
 SUCCESS Original Xbox compatibility install complete
@@ -130,7 +130,7 @@ Files                23
 Size                 31.42 MB
 ```
 
-### Direct console install
+### Direct console install example
 
 ```text
 SUCCESS Original Xbox compatibility install complete
@@ -139,7 +139,7 @@ Hacked XeFu Pack -> /HddX/Compatibility
 Field                Value
 Mode                 console
 XeFu Set             Hacked XeFu Pack
-Target               192.168.1.186
+Target               <console-ip>
 Compatibility Path   /HddX/Compatibility
 Compatibility Files  Installed
 Fixer Included       No

@@ -2,7 +2,7 @@
 
 This page covers the `rgh homebrew install` workflow in XeCLI.
 
-For the separate Original Xbox compatibility workflow that targets `HddX:\Compatibility`, use [Original Xbox Compatibility](Original-Xbox-Compatibility.md).
+For the separate Original Xbox compatibility workflow that targets `HddX:\Compatibility`, use [Original Xbox Compatibility](Original-Xbox-Compatibility).
 
 Use it when you want to:
 
@@ -10,7 +10,7 @@ Use it when you want to:
 - install those packages directly onto `Hdd1`, `Usb0`, `Usb1`, or `Usb2` on the console
 - keep Original Xbox compatibility separate from normal dashboard/homebrew staging so `HddX:\Compatibility` installs are handled through `rgh ogxbox install ...`
 - prepare a clean homebrew layout without manually hunting archives
-- reuse the bundled `xbdm.xex`, `JRPC2.xex`, and `XDRPC.xex` files in the same package
+- copy user-supplied console plugin files from `ConsoleDependencies\` when you choose to provide them
 
 ## Package Mode
 
@@ -18,23 +18,23 @@ XeCLI now exposes package staging through the `homebrew` command group:
 
 ```powershell
 rgh homebrew list
-rgh homebrew install aurora --usb E:
+rgh homebrew install aurora --usb E:\XeCLI-Stage
 rgh homebrew install aurora --device Hdd1 --ini-mode merge
-rgh homebrew install all --device Hdd1 --ini-mode generated --auto-confirm
-rgh homebrew install dashlaunch --usb E:
-rgh homebrew install xexmenu --usb E:
-rgh homebrew install fsd --usb E:
-rgh homebrew install xm360 --usb E:
-rgh homebrew install timefixer --usb E:
-rgh homebrew install simple360 --usb E:
-rgh homebrew install xelllaunch --usb E:
-rgh homebrew install all --usb E: --auto-confirm
+rgh homebrew install all --device Hdd1 --ini-mode generated
+rgh homebrew install dashlaunch --usb E:\XeCLI-Stage
+rgh homebrew install xexmenu --usb E:\XeCLI-Stage
+rgh homebrew install fsd --usb E:\XeCLI-Stage
+rgh homebrew install xm360 --usb E:\XeCLI-Stage
+rgh homebrew install timefixer --usb E:\XeCLI-Stage
+rgh homebrew install simple360 --usb E:\XeCLI-Stage
+rgh homebrew install xelllaunch --usb E:\XeCLI-Stage
+rgh homebrew install all --usb E:\XeCLI-Stage
 ```
 
 If you are still in the extracted release folder and `rgh` is not registered yet, use:
 
 ```powershell
-.\rgh.exe homebrew install aurora --usb E:
+.\rgh.exe homebrew install aurora --usb E:\XeCLI-Stage
 ```
 
 Supported package IDs:
@@ -59,24 +59,26 @@ Use `--usb` when you want a host-side staging target.
 - a drive letter like `E:`
 - a drive root like `E:\`
 - a removable-drive selection number from the prompt
-- a normal folder path for staging or testing
+- a normal folder path for staging
 
 Examples:
 
 ```powershell
-rgh homebrew install aurora --usb E:
-rgh homebrew install all --usb F: --auto-confirm
-rgh homebrew install dashlaunch --usb A:\Builds\UsbStage
-rgh homebrew install xm360 --usb E:
-rgh homebrew install timefixer --usb E:
-rgh homebrew install simple360 --usb E:
-rgh homebrew install xelllaunch --usb E:
+rgh homebrew install aurora --usb E:\XeCLI-Stage
+rgh homebrew install all --usb F:\XeCLI-Stage
+rgh homebrew install dashlaunch --usb E:\Builds\UsbStage
+rgh homebrew install xm360 --usb E:\XeCLI-Stage
+rgh homebrew install timefixer --usb E:\XeCLI-Stage
+rgh homebrew install simple360 --usb E:\XeCLI-Stage
+rgh homebrew install xelllaunch --usb E:\XeCLI-Stage
 ```
+
+Use a dedicated, empty staging folder instead of a drive root. Local staging merges into existing package folders, replaces files with matching paths, and leaves unrelated files in place; it does not clean the target first.
 
 ### Direct console install
 If you omit `--usb`, XeCLI switches into direct console install mode.
 
-It connects to the console over FTP, probes only these supported install roots:
+It connects to the console over FTP, checks only these supported install roots:
 
 - `Hdd1`
 - `Usb0`
@@ -89,24 +91,26 @@ If more than one supported install root is present, XeCLI asks which one to use.
 
 ```powershell
 rgh homebrew install aurora --device Hdd1
-rgh homebrew install all --device Usb0 --auto-confirm
+rgh homebrew install all --device Usb0 --ini-mode skip
 ```
 
 Use `--device` only with direct console install. Do not combine it with `--usb`.
 
 ## Download and Cache Behavior
 
-XeCLI downloads package archives into the local cache:
+In installed mode, XeCLI downloads package archives into the default local cache:
 
 - `%LOCALAPPDATA%\XeCLI\cache\packages\archives`
+
+Portable mode uses `UserData\cache\packages\archives` beside the executables. `XECLI_HOME` places the cache under the directory it names, and `--cache <DIR>` overrides all of these defaults for the current command.
 
 It then extracts them into a staging area, copies the payload into the selected USB/folder target or onto the console, and reuses cached archives on later installs.
 
 Useful flags:
 
 ```powershell
-rgh homebrew install aurora --usb E: --force-download
-rgh homebrew install all --usb E: --cache D:\XeCLI-Cache --auto-confirm
+rgh homebrew install aurora --usb E:\XeCLI-Stage --force-download
+rgh homebrew install all --usb E:\XeCLI-Stage --cache D:\XeCLI-Cache
 ```
 
 - `--force-download` ignores the cached archive and fetches it again
@@ -115,18 +119,18 @@ rgh homebrew install all --usb E: --cache D:\XeCLI-Cache --auto-confirm
 
 ## Confirmation Behavior
 
-XeCLI asks before staging or installing a package unless `--auto-confirm` is supplied or the command is running in a non-interactive context.
+XeCLI asks before staging or installing a package unless `--auto-confirm` is supplied. In a non-interactive context, the command refuses to continue unless that bypass is explicitly provided.
 
 ## What XeCLI Places on the Target
 
-For each selected package, XeCLI creates a clean package folder on the target:
+For each selected package, XeCLI creates or reuses its package folder on the target:
 
 - `Aurora\`
 - `DashLaunch\`
 - `XeXMenu\`
 - `FreestyleDash\`
 
-It also copies the bundled console-side plugin files into:
+If a `ConsoleDependencies\` folder exists beside `rgh.exe`, XeCLI also copies those user-supplied console-side plugin files into:
 
 - `Plugins\`
 
@@ -134,7 +138,11 @@ When you choose `generated` launch.ini mode, XeCLI also writes:
 
 - `launch.ini`
 
-The generated `launch.ini` sets Aurora as the default path and points the plugin slots at the bundled `Plugins\` directory.
+The generated `launch.ini` sets Aurora as the default path. Plugin entries are added only when user-supplied console plugins were copied into `Plugins\`.
+
+For local USB or folder staging, XeCLI writes `launch.ini` when Aurora is selected or already present in the staging folder. An existing `launch.ini` at that path is replaced. Local staging does not use `--ini-mode`.
+
+For direct console installs, existing package files are not silently overwritten; a destination conflict stops the upload. Use a clean install location or move the previous package folder before reinstalling.
 
 Direct console install uses these console paths:
 
@@ -142,7 +150,7 @@ Direct console install uses these console paths:
 - `/<Device>/DashLaunch`
 - `/<Device>/XeXMenu`
 - `/<Device>/FreestyleDash`
-- `/<Device>/Plugins`
+- `/<Device>/Plugins` when user-supplied `ConsoleDependencies\` files are present
 
 Default `launch.ini` path for console installs:
 
@@ -159,20 +167,23 @@ rgh homebrew install dashlaunch --device Hdd1 --ini /Hdd1/launch.dev.ini --ini-m
 Direct console install supports three launch.ini modes:
 
 - `generated`
-  - write a fresh XeCLI `launch.ini`
-  - useful when you want Aurora + the bundled plugins as a clean baseline
+  - create a fresh XeCLI `launch.ini`
+  - useful when you want Aurora as a clean baseline
+  - include plugin entries only when user-supplied console plugins are present
+  - preserve an existing file as `launch.ini.bak` before replacing it
 - `merge`
-  - keep the existing file
-  - add or update plugin entries for the bundled `xbdm.xex`, `JRPC2.xex`, and `XDRPC.xex`
-  - preserve the current `launch.ini` content before writing the merged plugin entries when the target path supports a backup copy
+  - keep existing settings and other lines
+  - add or update plugin entries only when user-supplied console plugins are present
+  - leave the file unchanged when no user-supplied plugins are present
+  - preserve the previous file as `launch.ini.bak` before writing merged plugin entries
 - `skip`
-  - install only the homebrew files and bundled plugins
+  - install only the homebrew files and any user-supplied plugins
   - leave `launch.ini` untouched
 
 ## Example Output
 
 ```text
-rgh homebrew install all --usb E: --auto-confirm
+rgh homebrew install all --usb E:\XeCLI-Stage
 Extracting Aurora 0.7b.2...
 Extracting DashLaunch 3.21...
 Download XeXMenu 1.2 downloading: 55%
@@ -183,22 +194,23 @@ Extracting TimeFixer...
 Extracting Simple 360 NAND Flasher...
 Extracting XellLaunch...
 SUCCESS Homebrew install complete
-4 package(s) 326 MB -> E:\
+8 package(s) 326 MB -> E:\XeCLI-Stage
 ```
 
-That example is abbreviated. The current package catalog also includes XM360, TimeFixer, Simple 360 NAND Flasher, and XellLaunch.
+The displayed total depends on the package versions and downloaded archive contents.
 
 ```text
-rgh homebrew install dashlaunch --device Hdd1 --ini-mode merge --auto-confirm
+rgh homebrew install dashlaunch --device Hdd1 --ini-mode merge
 Extracting DashLaunch 3.21...
 SUCCESS Console homebrew install complete
-1 package(s) 2.52 MB -> Hdd1 on 192.168.1.186
+1 package(s) 2.52 MB -> Hdd1 on <console-ip>
 
 Package            Console Path       Files   Size
 DashLaunch 3.21    /Hdd1/DashLaunch   8       2.52 MB
 
-Bundled plugins copied to /Hdd1/Plugins
+User-supplied plugins copied to /Hdd1/Plugins
 Updated existing launch.ini plugin entries /Hdd1/launch.ini
+Backup written to /Hdd1/launch.ini.bak
 ```
 
 ## Package Sources
@@ -206,7 +218,7 @@ Updated existing launch.ini plugin entries /Hdd1/launch.ini
 The current build uses these public sources:
 
 - Aurora 0.7b.2
-  - `http://phoenix.xboxunity.net/downloads/Aurora%200.7b.2%20-%20Release%20Package.rar`
+  - `https://phoenix.xboxunity.net/downloads/Aurora%200.7b.2%20-%20Release%20Package.rar`
   - mirror: `https://consolemods.org/wiki/images/d/dd/Aurora_0.7b.2_-_Release_Package.rar`
 - DashLaunch 3.21
   - `https://consolemods.org/wiki/File:DashLaunch_v3.21.7z`
@@ -237,4 +249,4 @@ XeCLI resolves MediaWiki file pages to the raw archive automatically when a page
 - use `--usb` for local staging
 - omit `--usb` for direct console install
 - direct console install only targets `Hdd1`, `Usb0`, `Usb1`, or `Usb2`
-- installs prompt for confirmation unless `--auto-confirm` is supplied or the command is running non-interactively
+- interactive installs prompt for confirmation; non-interactive installs are refused unless confirmation is explicitly bypassed

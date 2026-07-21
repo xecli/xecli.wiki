@@ -1,9 +1,10 @@
 # Contributing
 
-This page defines the expected contribution model for XeCLI.
+This is a contributor and maintainer guide, not an end-user setup page. For product usage, start with the [Beginner Guide](Beginner-Guide) or [Commands Reference](Commands). Contributors should also follow the [Documentation Standards](Standards).
 
-## What Good Contributions Look Like
-Good contributions improve one of these areas:
+## Good Contributions
+
+Good changes improve one of these areas:
 
 - live-console reliability
 - command clarity
@@ -17,83 +18,85 @@ Every contribution should leave the command surface clearer, safer, or easier to
 ## Code Expectations
 
 ### Behavior
+
 - Do not silently change command meaning.
 - Do not widen the scope of a dangerous command without an explicit flag or confirmation path.
 - Prefer explicit subcommands over overloaded positional behavior.
 
 ### Reliability
+
 - Commands that should fail fast must not hang for long periods.
 - Console-disconnect behavior must be handled honestly.
-- If a command can trigger a reboot or disconnect, document that and verify post-state where possible.
+- If a command can trigger a reboot or disconnect, document that and check the post-state where possible.
 
 ### Output
+
 - Human-readable output should stay clean and scannable.
 - JSON output should remain stable enough for scripts.
-- Help text must explain the real operator workflow, not implementation details.
+- Help text must describe what the user can do, not hidden implementation details.
 
 ## Documentation Expectations
-Any command or behavior change should update the relevant docs in the same change set.
 
-The Markdown GitHub wiki under `wiki/*.md` is the canonical documentation surface. Do not add or maintain parallel `.html` wiki pages.
+Any command or behavior change should update the relevant public docs in the same change set.
 
 Minimum docs coverage:
 
 - `README.md` for user-visible feature additions
 - `wiki/Commands.md` for new commands or flags
 - `wiki/CLI-Help.md` when help output changes
-- `wiki/Frameworks.md` when implementation behavior meaningfully changes
-- `wiki/Releases.md` or the current release-notes page when shipped product behavior changes in a release-facing way
+- `wiki/Frameworks.md` when user-visible behavior meaningfully changes
+- `wiki/Releases.md` when shipped product behavior changes in a release-facing way
 
-## Release Notes and Patch-Note Scope
+### Regenerate CLI help
 
-Patch notes should focus on shipped product behavior.
+Build the Release CLI, then generate the exhaustive reference from that executable:
 
-- Include features, fixes, compatibility changes, and operator-relevant behavior changes.
-- Exclude README-only edits, wiki-only edits, wording cleanups, and documentation maintenance.
-- Keep release notes and commit messages professional and product-focused.
-- Do not mention drafting tools or content-generation workflows in public docs, release notes, PR text, or commit titles.
+```powershell
+dotnet build ./src/Xbox360.Remote.Cli/Xbox360.Remote.Cli.csproj --configuration Release --no-restore
+pwsh ./tools/update-cli-help.ps1 -ExecutablePath ./src/Xbox360.Remote.Cli/bin/Release/net10.0-windows/rgh.exe
+```
 
-## Validation Expectations
+The generator discovers canonical commands, omits duplicate shortcut trees, and validates every emitted section against `--help`. Do not edit `CLI-Help.md` by hand.
 
-### Prefer live validation when possible
-For console-facing features, verify on real hardware or against the actual target environment where available.
+## Verification
+
+### Prefer live checks when practical
+
+For console-facing features, check behavior on a live target or other realistic setup where available.
 
 Examples:
 
 - `status` returns promptly and shows the expected fields
 - `title` resolves the active title correctly
-- `modules load` and `modules unload` verify against real module state
-- `save inject` round-trips cleanly
+- `modules load` and `modules unload` match the reported module state
+- `save inject` preserves data on a round trip
 - screenshot output is viewable and not corrupted
 
-### If something cannot be verified
-State exactly what was and was not proven.
+### If something cannot be confirmed
+
+Say exactly what was confirmed and what was left unverified.
 
 Unacceptable:
 
-- implying a feature is verified when it only builds
+- implying a feature was confirmed when it only built
 
 Acceptable:
 
-- `command compiles, but live verification was blocked by missing JRPC2`
+- `command builds, but live confirmation was blocked by missing JRPC2`
 
-## Release Contributions
-Release-facing work should include:
+## Privacy
 
-- current screenshots
-- current wiki links
-- clean release archive contents
-- no machine-specific local paths in docs
-- no leftover dumps or test artifacts in the repo
-- no machine-specific temp files, captures, or personal data in the staged diff
+Submitted changes should not include:
 
-## Documentation Contribution Model
-The wiki should read like a maintained technical knowledge base.
+- local machine paths that reveal a local setup
+- IP addresses
+- console IDs or serials
+- personal account data
+- tokens or keys
+- unredacted screenshots or logs
 
-That means:
+## Related Pages
 
-- grouped page navigation
-- complete release history, not only the newest patch notes
-- operator path and integration path
-- subsystem explanation
-- standards for future documentation updates
+- [Documentation Standards](Standards)
+- [Wiki Home](Home)
+- [Repository](https://github.com/SaveEditors/xecli)

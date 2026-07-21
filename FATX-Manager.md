@@ -1,6 +1,6 @@
 # XTAF
 
-XTAF is XeCLI's FATX recovery, extraction, repair, and Windows-first disk-management layer for local Xbox 360 disks and images. The primary command name is `rgh xtaf`; `rgh fatman` and `rgh fatx` remain as compatibility aliases. It supports image-backed and raw-disk reads, exports, directory creation, file injection, rename/move, delete operations, retail-layout FATX formatting, low-level metadata backup/restore, and safe chain-map repair.
+XTAF is XeCLI's FATX recovery, extraction, repair, and Windows-first disk-management layer for local Xbox 360 disks and images. The primary command name is `rgh xtaf`; `rgh fatman` and `rgh fatx` remain compatibility aliases. It supports image-backed and raw-disk reads and writes, exports, directory creation, file injection, rename/move, delete operations, retail-layout FATX formatting, low-level metadata backup/restore, and safe chain-map repair.
 
 ## Why It Stands Out
 
@@ -23,10 +23,10 @@ Use it when you want to:
 - browse directories and locate entries
 - search by name or path
 - recover data from `.img` and `.bin` sources
-- create FATX directories inside an image
-- write host files into a FATX image
-- rename or move FATX entries inside an image
-- remove FATX files or directories inside an image
+- create FATX directories inside an image or writable physical disk
+- write host files into an image or writable physical disk
+- rename or move FATX entries inside an image or writable physical disk
+- remove FATX files or directories inside an image or writable physical disk
 - format one partition or a full Xbox 360 retail layout
 - back up and restore low-level metadata regions
 - check for orphaned or invalid FATX chain-map state
@@ -84,10 +84,10 @@ Today XTAF can:
 - list directories and find entries
 - recover and dump `.img` / `.bin` sources
 - export files or directory trees to the host
-- create FATX directories in an image
-- write host files into a FATX image
-- rename or move FATX entries in an image
-- remove FATX files or directories in an image
+- create FATX directories in an image or writable physical disk
+- write host files into an image or writable physical disk
+- rename or move FATX entries in an image or writable physical disk
+- remove FATX files or directories in an image or writable physical disk
 - format individual FATX partitions or a retail Xbox 360 layout
 - back up disk-prefix and partition-header metadata regions
 - restore low-level metadata regions from an XTAF metadata manifest
@@ -106,6 +106,12 @@ It does not claim to:
 - expose a true driver-backed Windows mount
 - rewrite arbitrary security sectors beyond the metadata regions XTAF explicitly backs up and restores
 
+## Access and Denials
+
+Image and physical-disk sources support reads. Writes, repair, metadata restore, and format can target either a writable image or a writable physical disk. Physical `--disk` access is Windows-only and physical writes require an elevated terminal.
+
+Windows can deny access to mounted, in-use, locked, or policy-protected devices. XeCLI does not bypass those denials or dismount devices. Image mutation requires normal filesystem write permission. `--dry-run` does not write, and destructive commands require confirmation unless `--auto-confirm` is supplied. These are local storage workflows; they do not access live console storage.
+
 ## Example Workflows
 
 ### Inspect a disk
@@ -115,9 +121,29 @@ rgh xtaf partitions --disk 2
 rgh xtaf info --disk 2 --partition Content
 rgh xtaf metadata backup --disk 2 --out .\xtaf-meta
 rgh xtaf check --disk 2 --partition Content
-rgh xtaf repair --disk 2 --partition Content --auto-confirm
-rgh xtaf format --disk 2 --auto-confirm
 ```
+
+### Repair or format a physical disk
+
+Physical-disk repair and format operations write directly to the selected device. Confirm the disk number, keep a metadata backup, close applications using the disk, and review every prompt. Never identify a disk by drive letter alone.
+
+```powershell
+rgh xtaf disks
+rgh xtaf metadata backup --disk 2 --out .\xtaf-meta
+rgh xtaf check --disk 2 --partition Content
+rgh xtaf repair --disk 2 --partition Content
+```
+
+Formatting is a separate workflow for a disk you intend to erase or rebuild:
+
+```powershell
+rgh xtaf disks
+rgh xtaf metadata backup --disk 2 --out .\xtaf-meta
+rgh xtaf format --disk 2 --dry-run
+rgh xtaf format --disk 2
+```
+
+`check` is read-only. Do not run repair and format as consecutive steps: choose the operation that matches your recovery plan. Run `format --dry-run` before a physical format; the final `format` command erases the selected layout. Physical-disk examples intentionally retain interactive confirmation.
 
 ### Inspect a disk image
 ```powershell
@@ -126,7 +152,7 @@ rgh xtaf partitions --image .\Hdd1.img
 rgh xtaf info --image .\Hdd1.img --partition Hdd1
 ```
 
-### Probe a nonstandard image by offset
+### Open a nonstandard image by offset
 ```powershell
 rgh xtaf scan --image .\Unknown.img
 rgh xtaf info --image .\Unknown.img --offset 0xB6600000
@@ -170,18 +196,10 @@ rgh xtaf dump --image .\Hdd1.img --out .\recovery
 XTAF is separate from the live-console `fs`, `ftp`, `save`, and `content` workflows.
 Those branches operate on the console over XBDM or FTP. FATX is for local disks and images.
 
-`rgh xtaf` is also where XeCLI now surfaces the former `fatman` workflow. If you already use `rgh fatman` or `rgh fatx`, those names still resolve, but the docs and future surface are `xtaf` first.
-
-Validation note:
-
-- the runtime has been verified against a synthetic FATX fixture image
-- the retail-layout formatter path has been verified against a large sparse 20 GB test image, including `partitions`, `list`, `mkdir`, `put`, `cat`, `check`, `repair`, and metadata backup/restore
-- manual-open and scan flows were also validated against a nonstandard AMPED HDD image, where XTAF surfaced real `XTAF` offsets and opened the compatibility volume by bounded offset
-- image-backed `mkdir`, `put`, `mv`, `rm`, `list`, and `cat` were also validated against a synthetic FATX image in local testing
+`rgh xtaf` is canonical; `rgh fatman` and `rgh fatx` resolve to the same workflow as compatibility aliases.
 
 ## Related Pages
 
-- [Commands Reference](Commands.md)
-- [CLI Help Output](CLI-Help.md)
-- [Home](Home.md)
-- [Documentation Standards](Standards.md)
+- [Commands Reference](Commands)
+- [CLI Help Output](CLI-Help)
+- [Home](Home)

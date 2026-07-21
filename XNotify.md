@@ -8,7 +8,7 @@ At the practical level, every XNotify workflow comes down to three inputs:
 
 - message text
 - icon/logo identifier
-- a healthy notification-capable JRPC/XDRPC path on the console
+- a healthy notification-capable JRPC2 path on the console
 
 ## What XeCLI Supports
 
@@ -164,7 +164,7 @@ rgh jrpc2 notify "XeCLI connected" 14
 rgh notify --message "XeCLI connected" --logo 14
 ```
 
-That keeps users away from raw command framing while still matching the way other JRPC/XDRPC-capable tools think about XNotify.
+That keeps users away from raw command framing while matching the same message-and-icon model used by other notification-capable tools.
 
 ## Built-In Icon Reference
 
@@ -285,7 +285,7 @@ rgh notify "Decompile finished" 27
 
 ## Direct Integration Notes
 
-XeCLI is a command-line wrapper around the same practical workflow you would use in another JRPC/XDRPC-capable tool: send message text plus a numeric icon ID to the console’s notification path.
+XeCLI wraps the practical JRPC2 notification workflow: send message text plus a numeric icon ID to the console's notification path.
 
 If you are building your own tool:
 
@@ -298,7 +298,7 @@ The important practical contract is:
 
 - message text
 - icon/logo ID
-- working JRPC2/XDRPC-style notification call path
+- working JRPC2 notification call path
 
 ## Troubleshooting
 

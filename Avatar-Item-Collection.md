@@ -1,6 +1,6 @@
 # Avatar Item Collection
 
-`Avatar-Item-Collection` is the avatar library name used by XeCLI for browsing, download, install planning, and console-side deployment.
+`Avatar-Item-Collection` is the avatar library name used by XeCLI for browsing, download, install planning, and console-side install.
 
 XeCLI includes two selection paths for this library:
 
@@ -16,6 +16,8 @@ XeCLI now exposes a finished avatar command surface against this collection in l
 
 - `rgh avatar library show`
 - `rgh avatar library set`
+- `rgh avatar cache status`
+- `rgh avatar cache refresh`
 - `rgh avatar games`
 - `rgh avatar items`
 - `rgh avatar choose`
@@ -35,7 +37,7 @@ That surface can:
 - offer a Windows picker for search, filtering, multi-select, and select-all workflows
 - patch ownership for a target XUID
 - install directly into the console content tree with progress-aware transfer output
-- fall back to XBDM upload and verification when FTP is unavailable
+- fall back to XBDM upload and verification when the console FTP service is not running
 - show progress bars and per-item status during multi-item installs
 
 ## Collection Layout
@@ -69,7 +71,7 @@ By default XeCLI resolves the collection root in this order:
 2. saved config value
 3. `XECLI_AVATAR_COLLECTION_ROOT`
 4. `Avatar-Item-Collection` beside the executable
-5. the local fallback path bundled into the current build or test environment
+5. the bundled local fallback path, when one is included with the release package
 
 If no local corpus is available, XeCLI can switch to the hosted GitHub-backed collection automatically or when `--remote` is supplied.
 
@@ -79,13 +81,15 @@ Hosted collection:
 
 Index cache and working files live under the XeCLI config or cache directories unless overridden.
 
-Typical runtime paths:
+Installed-mode default paths:
 
-- `%APPDATA%\XeCLI\avatar-index.v3.json`
+- `%APPDATA%\XeCLI\avatar-index.v5.json`
 - `%APPDATA%\XeCLI\avatar-work\...`
-- `%LOCALAPPDATA%\XeCLI\cache\avatar\avatar-remote-index.v1.json`
+- `%LOCALAPPDATA%\XeCLI\cache\avatar\avatar-remote-index.v2.json`
 - `%LOCALAPPDATA%\XeCLI\cache\avatar\packages\...`
 - `%LOCALAPPDATA%\XeCLI\cache\avatar\download-cache\...`
+
+Portable mode places the same config and cache trees under package-local `UserData`. `XECLI_HOME` places both under the directory it names.
 
 ## Command Usage
 ### Show the active collection path
@@ -96,11 +100,11 @@ rgh avatar library show --remote
 
 ### Save the default collection path
 ```powershell
-rgh avatar library set --path A:\Downloads\12\em\Avatar-Item-Collection
+rgh avatar library set --path "$env:USERPROFILE\Downloads\Avatar-Item-Collection"
 rgh avatar library set --manifest-url https://raw.githubusercontent.com/SaveEditors/Avatar-Item-Collection/main/avatar-manifest.json
 rgh avatar library set --title-map-url https://raw.githubusercontent.com/SaveEditors/Avatar-Item-Collection/main/avatar-title-map.json
 rgh avatar library set --content-base-url https://raw.githubusercontent.com/SaveEditors/Avatar-Item-Collection/main/
-rgh avatar library set --download-cache C:\Users\B\AppData\Local\XeCLI\cache\avatar\download-cache
+rgh avatar library set --download-cache "$env:LOCALAPPDATA\XeCLI\cache\avatar\download-cache"
 ```
 
 ### List games with avatar items
@@ -133,6 +137,7 @@ rgh avatar browse --remote --titleid 415608C3 --search hoodie
 ```powershell
 rgh avatar install --contentid 000000080DF3B242CAE65A52415608C3 --current-user
 rgh avatar install --remote --contentid 000000080DF3B242CAE65A52415608C3 --current-user
+rgh avatar install --contentid 000000080DF3B242CAE65A52415608C3 --current-user --dry-run
 ```
 
 ### Install every item for a title
@@ -163,29 +168,31 @@ The download step is cached so repeated installs do not re-fetch the same packag
 
 If no explicit XUID is provided, XeCLI resolves the current signed-in user from the console and uses that XUID for patching.
 
+For offline planning, `--dry-run` prints the intended title, category, profile, and cache state without connecting to the console.
+
 ## Remote Install Paths
 XeCLI installs avatar items into the console content tree under:
 
 - `/Hdd1/Content/0000000000000000/<TITLEID>/...`
 
-Examples validated against a live console:
+Examples below use user-facing output:
 
-### Standard layout proof
+### Standard layout example
 - source:
-  - `A:\Downloads\12\em\Avatar-Item-Collection\415608C3\00009000\000000080DF3B242CAE65A52415608C3`
+  - `<cache>\Avatar-Item-Collection\415608C3\00009000\000000080DF3B242CAE65A52415608C3`
 - remote:
   - `/Hdd1/Content/0000000000000000/415608C3/00009000/000000080DF3B242CAE65A52415608C3`
 
-### Root-layout proof
+### Root-layout example
 - source:
-  - `A:\Downloads\12\em\Avatar-Item-Collection\58410A5D\0000020800060102C383304058410A5D`
+  - `<cache>\Avatar-Item-Collection\58410A5D\0000020800060102C383304058410A5D`
 - remote:
   - `/Hdd1/Content/0000000000000000/58410A5D/0000020800060102C383304058410A5D`
 
 ## Transport Behavior
-XeCLI prefers FTP for avatar install when the console FTP service is available.
+XeCLI prefers FTP for avatar install when the console FTP service is running.
 
-If FTP is unavailable, XeCLI can fall back to:
+If the console FTP service is not running, XeCLI can fall back to:
 
 - XBDM directory creation
 - XBDM file upload
@@ -216,9 +223,9 @@ XeCLI indexes avatar items with:
 - derived tags
 - package layout type
 
-Title matching uses container metadata first, then the bundled Title ID database as fallback. That keeps avatar item labels readable even when a package would otherwise surface only a raw content ID.
+Title matching lets a configured user Title Database override collection/package metadata, then falls back to that metadata and finally the raw hexadecimal Title ID.
 
-For hosted browsing, XeCLI uses the remote manifest/title-map pair before falling back to the bundled database. That keeps title labels consistent across the CLI and future UI clients.
+For hosted browsing, user Title Database entries take precedence over the remote manifest/title-map pair. XeCLI does not bundle or download a general-purpose title database as part of this workflow.
 
 ## Use With Other Tools
 Other launchers or managers can reuse the same collection name and layout model.

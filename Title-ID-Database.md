@@ -1,107 +1,81 @@
 # Title ID Database
 
-This page documents the bundled Title ID metadata that ships with XeCLI and explains how it can be reused by other tooling.
+XeCLI does not bundle or download a title or game database. Every command remains usable without one: when no trusted name is available, XeCLI displays the raw hexadecimal Title ID, such as `0x415608C3`.
 
-## Files
-Bundled database files:
+An operator can supply an optional UTF-8 CSV or TXT file to add friendly names and media metadata. Configure it in **XeTerminal > Settings > Paths > Title Database file**, or use the CLI and environment behaviors below.
 
-- `src/Xbox360.Remote.Cli/Assets/xbox360_gamelist.csv`
-- `src/Xbox360.Remote.Cli/Assets/xbox360_titleids.txt`
+## Default Paths
 
-Optional local extension file:
+The default user file is `titleids.csv` in the XeCLI configuration directory:
 
-- `%APPDATA%\XeCLI\titleids.local.csv`
+- installed: `%APPDATA%\XeCLI\titleids.csv`
+- portable: `<XeCLI folder>\UserData\titleids.csv`
+- custom `XECLI_HOME`: `<XECLI_HOME>\titleids.csv`
 
-The bundled files are part of the repository and part of the published release. XeCLI does not fetch them from the internet at runtime.
+XeCLI automatically uses the default file when it exists. Relative paths saved in `config.json` or supplied through `XECLI_TITLE_DATABASE` resolve from the same configuration directory, so a relative portable setting moves with `UserData`.
 
-## What the Database Is Used For
-XeCLI uses the Title ID database to:
+Existing `%APPDATA%\XeCLI\titleids.local.csv` files remain compatible. When no newer source is configured and no default `titleids.csv` exists, XeCLI loads the legacy file. Opening Settings shows that legacy path; saving records it in `config.json`, or you can move/rename it to the new default path.
 
-- resolve raw Title IDs into readable names
-- enrich content listings
-- label active-title output
-- attach region/media metadata to lookups
-- help normalize title-aware avatar item browsing in `Avatar-Item-Collection`
+## Source Precedence
 
-Other tools can use the same files to:
+XeCLI selects one user source in this order:
 
-- enrich dashboards
-- label save editors
-- annotate dump folders
-- match media-specific variants
+1. `rgh title --database <PATH>` for that title command
+2. `XECLI_TITLE_DATABASE`
+3. `TitleDatabasePath` saved in `config.json` by XeTerminal Settings
+4. the default `titleids.csv`, when present
+5. legacy `titleids.local.csv`, when present
 
-## Current Behavior
-`rgh title` combines live title resolution with the bundled database:
+The local live-discovery cache is loaded first at `titleids.discovered.csv`. Entries from the selected user file are then applied by Title ID. If a user file contains a Title ID, all lower-priority cached rows for that ID are replaced, while unrelated cached IDs remain available.
+
+Within one source, multiple Media ID variants for a Title ID are retained. A later row with the same Title ID and Media ID replaces the earlier row and emits a duplicate warning. This makes the last duplicate deterministic without allowing lower-priority names to leak back into results.
+
+## CSV Format
+
+The recommended header is:
+
+```csv
+Title ID,Name,Media ID,Serial,Type,Region,XEX CRC,Wave
+415608C3,Example Game,2B7302D6,AB-123,Game,Region Free,1234ABCD,10
+```
+
+Only Title ID and Name are normally needed. Header names are case-insensitive and punctuation-insensitive; `Game Name,Title ID,...` is also accepted for compatibility. Headerless `Name,Title ID` and `Title ID,Name` two-column files work as well.
+
+CSV parsing supports quoted commas, escaped quotes, UTF-8 BOMs, blank lines, and comment rows beginning with `#`, `;`, or `//`.
+
+## TXT Format
+
+TXT files accept tilde, tab, or equals separators. The Title ID can be on either side:
+
+```text
+415608C3~Example Game
+Another Title=58410957
+```
+
+Blank lines and lines beginning with `#`, `;`, or `//` are ignored.
+
+## Warnings and Fallbacks
+
+Malformed rows do not prevent startup or discard valid rows. Text output from `rgh title` prints line-specific warnings, and JSON output includes them under `Database.Warnings`. Invalid Media IDs are ignored while the rest of the row is retained. At most 100 detailed warnings are retained, followed by a suppression summary.
+
+For a raw lookup, these remain successful with no database configured:
 
 ```powershell
-rgh title
 rgh title 415608C3
-rgh title 415608C3 2B7302D6
+rgh title 415608C3 --json
+rgh title 415608C3 --database C:\Data\my-titleids.csv
 ```
 
-If the live Title ID maps to a generic system entry but the running XEX path clearly indicates a dashboard replacement or homebrew shell, XeCLI can surface a better display name while still showing the database entry separately.
+Free-form name search requires available user or cached metadata. A name with no match still returns the normal no-match result.
 
-## Data Shape
-The CSV contains fields such as:
+## Live Name Cache
 
-- Title ID
-- Media ID
-- Name
-- Serial
-- Type
-- Region
-- XEX CRC when available
-- Wave metadata when available
+When live status or active-title discovery returns a non-generic `.xex` filename, XeCLI can persist that name in `titleids.discovered.csv` under the configuration directory. Writes are local and atomic. Generic executable names such as `default.xex`, `dash.xex`, and `game.xex` are not cached.
 
-The TXT file is used as an additional bundled source for matching entries not present in the CSV set.
+The cache has a deliberate limit: an FTP content folder exposes a Title ID but not a trustworthy title name, so content inventory alone is not persisted as named metadata. In that case XeCLI keeps the raw hexadecimal fallback until package metadata, a non-generic live executable name, or a user entry supplies a name.
 
-## Load Order
-XeCLI loads Title ID metadata in this order:
+User entries always override this cache. XeCLI never silently downloads title metadata, and the generated cache is never part of the repository or release package.
 
-1. `xbox360_gamelist.csv`
-2. `xbox360_titleids.txt`
-3. `%APPDATA%\XeCLI\titleids.local.csv`
+## External Tools
 
-That means local overrides can extend the bundled data without replacing it.
-
-## Local Overrides
-Use the local override file when you want to add:
-
-- private homebrew entries
-- private builds
-- scene tools not present in the bundled set
-- corrected names or media-specific annotations
-
-The local override file should follow the same CSV layout XeCLI already understands.
-
-## Using the Database Outside XeCLI
-External tools can read the database directly. A few common use cases:
-
-- display Title ID names in a launcher
-- annotate `content list` results with richer metadata
-- attach names to save extraction folders
-- feed game names into reporting or automation pipelines
-
-If you are building another tool, prefer reading the shipped asset files from the release or repository rather than inventing another metadata source.
-
-## Practical Examples
-Resolve a live title through XeCLI:
-
-```powershell
-rgh title --json
-```
-
-Use the CSV directly in another tool:
-
-- load `xbox360_gamelist.csv`
-- normalize the Title ID to 8-digit hex
-- join by Media ID when available
-
-## What This Database Is Not
-It is not:
-
-- a runtime online service
-- a replacement for your own private overrides
-- a perfect universal source for every homebrew build ever made
-
-That is why XeCLI supports local additive overrides instead of pretending the bundled set is the end of the story.
+External tools can read the operator's chosen CSV/TXT file directly or call `rgh title --json`. The JSON `Database` object reports the effective source kind/path, user/cache entry counts, and parse warnings so integrations can expose the same status without guessing which file XeCLI used.

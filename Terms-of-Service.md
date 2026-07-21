@@ -1,95 +1,63 @@
 # XeCLI Terms of Service
 
-Last updated: March 30, 2026
+Last updated: July 17, 2026
 
-These Terms of Service govern use of XeCLI, the XeTerminal interface, the `rgh` command-line tools, the public project documentation, and any related release packages published by SaveEditors.
+These terms describe optional services, integrations, and project-operated distribution channels associated with XeCLI. They do not replace or narrow the software license.
 
-XeCLI is a technical desktop toolkit for Xbox 360 research, management, transfer, inspection, and maintenance workflows. By downloading, installing, launching, or using XeCLI, you agree to these terms.
+## 1. Software License Controls
 
-## 1. Scope
+XeCLI application source is licensed under the GNU General Public License version 3, provided in the repository `LICENSE` file. Separately bundled components retain the licenses identified in the repository's [Third-Party Notices](https://github.com/SaveEditors/xecli/blob/main/THIRD-PARTY-NOTICES.md), and those terms control the corresponding components.
 
-XeCLI is provided as desktop software and related documentation. It is intended for lawful operator use on hardware, accounts, data, and networks you own or are explicitly authorized to manage.
+The GPLv3 grants the rights to run, study, modify, and redistribute the covered software subject to its terms. Merely receiving or running the software does not require acceptance of these service terms. Nothing on this page imposes an additional restriction on GPLv3 rights, source availability, permitted fields of use, or redistribution.
 
-XeCLI is licensed, not sold.
+If this page conflicts with an applicable software license, that software license controls.
 
-XeCLI may include support for:
+## 2. Optional Services and Integrations
 
-- live console connectivity over XBDM, FTP, and related management paths
-- local package, profile, save, and file workflows
-- reverse-engineering and analysis helpers
-- optional third-party integrations such as Discord Rich Presence
+XeCLI can interact with independently operated services and software, including Discord, GitHub, console services, plugins, payload sources, and external analysis tools.
 
-## 2. Acceptable Use
+Use of an optional third-party service is governed by that service's own terms and privacy practices. SaveEditors does not control its availability, moderation, security, or policy decisions.
 
-You agree to use XeCLI only in compliance with applicable law, platform rules, network rules, and any rights held by hardware owners, publishers, service providers, and account holders.
+## 3. Lawful and Authorized Operation
 
-You must not use XeCLI to:
+XeCLI is a technical toolkit for hardware, accounts, data, and networks the operator owns or is authorized to manage. Operators remain responsible for applicable law, platform rules, network rules, and the rights of hardware owners, publishers, service providers, and account holders.
 
-- access consoles, accounts, saves, storage, or networks without authorization
-- violate service terms, anti-cheat rules, export rules, or intellectual-property rights
-- distribute malware, unauthorized payloads, or destructive automation
-- misrepresent your identity, ownership, authorization, or entitlement to the target system
-- interfere with, damage, corrupt, or disable hardware, storage, or online services
+This responsibility notice describes expected lawful operation; it is not an additional software-license restriction.
 
-## 3. User Responsibility
+## 4. Operator Responsibility
 
-You are responsible for:
+Operators are responsible for:
 
-- validating commands before running them
-- keeping backups of important saves, profiles, NAND images, and other console data
-- understanding the risks of console-side actions, file transfers, memory operations, and debugging workflows
-- ensuring your use of XeCLI does not violate the rights of other users or the policies of third-party services
+- reviewing commands before running them
+- keeping backups of saves, profiles, NAND images, and other important data
+- understanding console-side, transfer, memory, storage, and debugging risks
+- protecting credentials, keys, exports, and local output files
 
-SaveEditors does not take custody of your hardware, console state, account state, or stored content. You operate XeCLI at your own risk.
+SaveEditors does not take custody of operator hardware, console state, account state, or stored content.
 
-## 4. Third-Party Services and Content
+## 5. Optional Presence Features
 
-XeCLI may interoperate with third-party software, services, protocols, releases, or content sources, including but not limited to Discord, GitHub, Xbox 360 system software, plugins, payloads, and external analysis tools.
-
-Those services and products are governed by their own terms, privacy policies, and operational limits. SaveEditors is not responsible for the availability, behavior, moderation, security, or policy decisions of third-party services.
-
-## 5. Rich Presence and Optional Integrations
-
-If you enable Discord Rich Presence or other optional integrations, XeCLI may share limited runtime status with the local third-party client or service needed to provide that feature. Those features are optional and can be disabled.
-
-Discord Rich Presence is not active unless it is configured and enabled by the operator.
-
-Use of optional integrations is also subject to the third party's own terms and privacy practices.
+Discord Rich Presence and similar integrations are optional. When enabled, XeCLI may share the limited runtime status needed for that feature with the local third-party client. See the Privacy Policy for the current data-handling description.
 
 ## 6. No Warranty
 
-XeCLI is provided on an "as is" and "as available" basis, without warranties of any kind, whether express, implied, or statutory, including warranties of merchantability, fitness for a particular purpose, title, non-infringement, availability, or error-free operation.
-
-SaveEditors does not warrant that XeCLI will:
-
-- meet every operator requirement
-- remain continuously available
-- be free from defects, interruptions, incompatibilities, or data-loss scenarios
-- be safe for every console configuration, plugin stack, storage device, or reverse-engineering workflow
+XeCLI is provided without warranty as described by GPLv3. Optional services, documentation surfaces, and distribution channels are also provided on an "as is" and "as available" basis to the extent permitted by applicable law.
 
 ## 7. Limitation of Liability
 
-To the maximum extent permitted by applicable law, SaveEditors will not be liable for any indirect, incidental, special, consequential, exemplary, or punitive damages, or for any loss of data, profits, revenue, goodwill, hardware state, service access, or business interruption arising from or related to XeCLI.
+To the extent permitted by applicable law, SaveEditors is not liable for indirect, incidental, special, consequential, exemplary, or punitive damages, or for loss of data, profits, revenue, goodwill, hardware state, service access, or business interruption arising from optional services or distribution channels.
 
-This limitation applies even if SaveEditors was advised that such damages were possible.
+Nothing on this page limits rights or remedies that cannot lawfully be limited.
 
-## 8. Suspension or Termination
+## 8. Availability
 
-SaveEditors may modify, suspend, replace, or discontinue XeCLI releases, documentation, integrations, or distribution channels at any time without liability.
+SaveEditors may modify or discontinue project-operated documentation, integrations, or distribution channels. Previously distributed GPLv3-covered software remains governed by the license under which it was conveyed.
 
-## 9. Changes to These Terms
+## 9. Changes
 
-These Terms of Service may be updated from time to time. The published version on the official XeCLI documentation surface is the current version.
-
-Continued use of XeCLI after an update means you accept the revised terms.
+The published version of this page is the current description for optional project-operated services. Changes to this page do not retroactively alter GPLv3 rights in software already received.
 
 ## 10. Contact
 
-Project and support contact:
-
 - Repository: https://github.com/SaveEditors/xecli
 - Issues: https://github.com/SaveEditors/xecli/issues
-
-## 11. Entire Agreement
-
-These Terms of Service govern your use of XeCLI unless a separate written agreement expressly states otherwise.

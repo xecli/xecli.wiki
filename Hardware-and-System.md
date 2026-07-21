@@ -6,6 +6,7 @@ XeCLI exposes a small set of hardware and session controls that are useful durin
 - ring-of-light LED control
 - manual fan command dispatch
 - SMC version probing
+- direct SMC temperature reads
 - disc tray open/close
 - trainer-style message-box popups
 
@@ -20,6 +21,7 @@ rgh led state
 rgh fan set --speed 55 --channel both
 rgh fan show
 rgh smc version
+rgh smc temps
 rgh tray open
 rgh popup show --title "XeCLI" --body "Connected"
 ```
@@ -145,10 +147,10 @@ Important note:
 
 That distinction matters after a reboot or if another tool changes the LEDs.
 
-## Manual Fan Control
+## Fan Control
 ### `rgh fan set`
 
-Dispatches a manual fan-speed command through the console’s SMC RPC path.
+Dispatches a fan-control command through the console's SMC RPC path.
 
 Examples:
 
@@ -156,6 +158,12 @@ Examples:
 rgh fan set --speed 55 --channel both
 rgh fan set --speed 45 --channel primary
 rgh fan set --speed 60 --channel secondary --notify
+```
+
+Restore automatic SMC control for both fan channels:
+
+```powershell
+rgh fan set --speed 10 --channel both
 ```
 
 Channel values:
@@ -168,18 +176,23 @@ Representative output:
 
 ```text
 SUCCESS Fan command sent
-50% requested for both
+55% requested for both
 ```
 
 Practical notes:
 
-- XeCLI clamps the requested value to `10-100`
+- XeCLI clamps input to `10-100`
+- requests from `10` through `44` all send the same special SMC value, `0x7F`, which returns the selected channel to automatic control; they are not distinct low-speed settings
+- requests from `45` through `100` are encoded as distinct manual values with the SMC manual-control bit set
 - current fan control is a command-dispatch workflow, not a tachometer readback workflow
-- `fan show` reports the last XeCLI-requested manual setting, not a live measured RPM
+- the success message echoes the normalized request, not a measured fan speed or RPM
+- `fan show` reports the last XeCLI-requested value, not live SMC state
+
+A manual setting is not temporary to the XeCLI process: closing XeCLI does not restore automatic control. It remains console-side until another SMC request changes that channel or a console lifecycle event resets it. Restore automatic control explicitly before ending a maintenance session; do not rely on cached state or an application restart. Automatic control is the recommended normal operating mode. Monitor temperatures while using manual control, never leave a console unattended with a forced setting, and treat abnormal temperatures or fan behavior as a cooling-system fault rather than compensating with software.
 
 ### `rgh fan show`
 
-Shows the last manual fan setting requested through XeCLI.
+Shows the last fan-control value requested through XeCLI.
 
 Examples:
 
@@ -196,6 +209,8 @@ Speed    50%
 Channel  both
 Updated  09:12:04
 ```
+
+This record is saved in XeCLI's configuration and can outlive both the application session and the console-side setting. It is informational only. If the saved request is between `10` and `44`, interpret it as a request to restore automatic control, not as the displayed percentage being forced on the fan.
 
 ## SMC Version
 ### `rgh smc version`
@@ -223,6 +238,22 @@ Operational reality:
 - SMC version probing is more plugin-stack-sensitive than normal JRPC title/temperature calls
 - if the installed JRPC/XBDM stack does not expose a usable SMC reply path, XeCLI reports the failure instead of fabricating a value
 - `rgh status` treats SMC version as optional and does not let an SMC failure poison the rest of the status output
+
+## SMC Temperatures
+### `rgh smc temps`
+
+Reads the CPU, GPU, EDRAM, and motherboard sensors directly from SMC command `0x07`. Values retain the SMC's native 8.8 fixed-point precision instead of being reduced to whole degrees.
+
+Examples:
+
+```powershell
+rgh smc temps
+rgh smc temps --json
+```
+
+The command snapshots its temporary XBDM scratch buffers before the RPC and verifies both buffers after restoration. Invalid sentinels, incomplete replies, implausible values, or a failed restoration are reported as failures; XeCLI does not emit a successful temperature result in those cases.
+
+`rgh jrpc2 temps` remains useful for broad plugin compatibility. Use `rgh smc temps` when you need direct, fractional readings or an independent cross-check of the JRPC2 path.
 
 ## Disc Tray Control
 ### `rgh tray open`
@@ -260,7 +291,7 @@ Examples:
 rgh popup show --title "XeCLI" --body "Connected to console"
 rgh popup show --title "Warning" --body "Reboot required" --preset warning
 rgh popup show --title "Question" --body "Continue?" --preset question
-rgh popup show --title "Raw Style" --body "Test" --style 3
+rgh popup show --title "System Message" --body "Operation complete" --style 3
 ```
 
 Preset values:
@@ -314,6 +345,7 @@ Then move to the less routine controls:
 ```powershell
 rgh fan set --speed 55 --channel both
 rgh smc version
+rgh smc temps
 ```
 
 That sequencing keeps the basic transport validation separate from the hardware/session controls.
